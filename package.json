@@ -1,0 +1,8 @@
+{
+	"dependencies": {
+		"bricabrac-sfmodules": "^0.22.3",
+		"effstring": "^1.4.0",
+		"execa": "^9.6.1",
+		"guy": "^14.2.0"
+	}
+}

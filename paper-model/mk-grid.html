@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MK Grid Viewer</title>
+
+<style>
+  @font-face { font-family: 'mingkwai';  src: url( '../mingkwai.atelier-anchor.com/MingKwai-Regular.C6y68Eyn.woff2' ); unicode-range: U+00000-10fff; }
+  @font-face { font-family: 'lastresort';  src: url( '/home/flow/.fonts/LastResort.ttf' ); unicode-range: U+00000-10fff; }
+
+  html, body {
+    margin:                 0;
+    padding:                0;
+    height:                 100%;
+  }
+
+  body {
+    display:                flex;
+    flex-direction:         column;
+    align-items:            center;
+    justify-content:        center;
+    background:             #111;
+    color:                  #eee;
+    font-family:            sans-serif;
+  }
+
+  /* --- GRID CONTAINER --- */
+
+  .mk-grid-wrapper {
+    width:                  80vw;
+    height:                 80vh;
+    display:                flex;
+    position:               relative;
+    align-items:            center;
+    justify-content:        center;
+  }
+
+  .mk-grid {
+    position:               relative;
+    aspect-ratio:           29 / 9;
+    width:                  100vw;
+    max-height:             100vw;
+    background-repeat:      no-repeat;
+    background-size:        91vw;
+    background-position-x:  -6vw;
+    background-position-y:  -13.5vw;
+    display:                grid;
+    grid-template-columns:  repeat(29, 1fr);
+    grid-template-rows:     repeat(9, 1fr);
+    box-shadow:             0 0 20px #000;
+  }
+
+  .mk-cell {
+    border:                 1px solid rgba(255, 255, 255, 0.25);
+    box-sizing:             border-box;
+  }
+
+  /* --- CONTROLS --- */
+
+  .controls {
+    margin-top:             16px;
+    display:                flex;
+    flex-wrap:              wrap;
+    justify-content:        center;
+    gap:                    4px;
+    max-width:              90vw;
+  }
+
+  .controls button {
+    font-family:            'mingkwai', 'lastresort';
+    font-size:              10mm;
+    padding:                4px 8px;
+    background:             #333;
+    color:                  #eee;
+    border:                 1px solid #555;
+    cursor:                 pointer;
+  }
+
+  .controls button.active {
+    background:             #66aaff;
+    color:                  #000;
+  }
+
+  .controls button:hover {
+    background:             #555;
+  }
+
+  .controls.row-selector {
+    /*outline:  1px solid yellowgreen;*/
+    flex-wrap:              nowrap;
+  }
+
+  .controls.row-selector button {
+    border:                 1px solid red;
+    padding-left:           2vw;
+    padding-right:          2vw;
+    border-radius:          0.5vw;
+  }
+
+  .indicator {
+    /*outline:  1px solid yellowgreen;*/
+    position:               absolute;
+    top:                    13vw;
+    left:                   5vw;
+    width:                  90vw;
+    height:                 3vw;
+  }
+
+#row-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  pointer-events: none;
+  box-sizing: border-box;
+
+  border: 3px solid #ff5555;
+  border-radius: 4px;
+
+  transition:
+    transform 250ms ease,
+    width 250ms ease,
+    height 250ms ease;
+
+  will-change: transform, width, height;
+}
+
+/*--------------------------------------------------------------------------------------------------------*/
+.parent {
+display: grid;
+grid-template-columns: repeat(12, 1fr);
+grid-template-rows: repeat(6, 1fr);
+grid-column-gap: 4px;
+grid-row-gap: 4px;
+}
+
+.div1 { grid-area: 1 / 2 / 3 / 4; }
+.div2 { grid-area: 1 / 4 / 3 / 6; }
+.div3 { grid-area: 1 / 6 / 3 / 8; }
+.div4 { grid-area: 3 / 3 / 5 / 5; }
+.div5 { grid-area: 3 / 5 / 5 / 7; }
+.div6 { grid-area: 3 / 7 / 5 / 9; }
+.div7 { grid-area: 5 / 2 / 7 / 4; }
+.div8 { grid-area: 5 / 4 / 7 / 6; }
+.div9 { grid-area: 5 / 6 / 7 / 8; }
+
+</style>
+</head>
+
+<body>
+
+<div class="parent">
+<div class="div1"> </div>
+<div class="div2"> </div>
+<div class="div3"> </div>
+<div class="div4"> </div>
+<div class="div5"> </div>
+<div class="div6"> </div>
+<div class="div7"> </div>
+<div class="div8"> </div>
+<div class="div9"> </div>
+</div>
+
+<div class="mk-grid-wrapper">
+  <div class="mk-grid" id="mk-grid"></div>
+</div>
+<div class="indicator" id="row-indicator"></div>
+
+<div class="controls row-selector" id="row-selector">
+  <button id="row-selector-8">8</button>
+  <button id="row-selector-7">7</button>
+  <button id="row-selector-6">6</button>
+  <button id="row-selector-5">5</button>
+  <button id="row-selector-1">1</button>
+  <button id="row-selector-2">2</button>
+  <button id="row-selector-3">3</button>
+  <button id="row-selector-4">4</button>
+</div>
+
+<div class="controls" id="controls">
+  <!-- ================================================================================================= -->
+  <button id="prev">▲</button>
+  <button id="next">▼</button>
+  <hr>
+  <!-- ================================================================================================= -->
+  <button id='top-01'></button>
+  <button id='top-02'></button>
+  <button id='top-03'></button>
+  <button id='top-04'></button>
+  <button id='top-05'></button>
+  <button id='top-06'></button>
+  <button id='top-07'></button>
+  <button id='top-08'></button>
+  <button id='top-09'></button>
+  <button id='top-10'></button>
+  <button id='top-11'></button>
+  <button id='top-12'></button>
+  <hr>
+  <!-- ................................................................................................. -->
+  <button id='top-13'></button>
+  <button id='top-14'></button>
+  <button id='top-15'></button>
+  <button id='top-16'></button>
+  <button id='top-17'></button>
+  <button id='top-18'></button>
+  <button id='top-19'></button>
+  <button id='top-20'></button>
+  <button id='top-21'></button>
+  <button id='top-22'></button>
+  <button id='top-23'></button>
+  <button id='top-24'></button>
+  <hr>
+  <!-- ................................................................................................. -->
+  <button id='top-25'></button>
+  <button id='top-26'></button>
+  <button id='top-27'></button>
+  <button id='top-28'></button>
+  <button id='top-29'></button>
+  <button id='top-30'></button>
+  <button id='top-31'></button>
+  <button id='top-32'></button>
+  <button id='top-33'></button>
+  <button id='top-34'></button>
+  <button id='top-35'></button>
+  <button id='top-36'></button>
+  <hr>
+  <!-- ================================================================================================= -->
+  <!-- ================================================================================================= -->
+  <button id='bottom-01'></button>
+  <button id='bottom-02'></button>
+  <button id='bottom-03'></button>
+  <button id='bottom-04'></button>
+  <button id='bottom-05'></button>
+  <button id='bottom-06'></button>
+  <button id='bottom-07'></button>
+  <button id='bottom-08'></button>
+  <button id='bottom-09'></button>
+  <button id='bottom-10'></button>
+  <button id='bottom-11'></button>
+  <button id='bottom-12'></button>
+  <button id='bottom-13'></button>
+  <button id='bottom-14'></button>
+  <button id='bottom-15'>?</button>
+  <button id='bottom-16'></button>
+  <button id='bottom-17'></button>
+  <button id='bottom-18'></button>
+  <button id='bottom-19'></button>
+  <button id='bottom-20'></button>
+  <button id='bottom-21'></button>
+  <button id='bottom-22'></button>
+  <button id='bottom-23'></button>
+  <button id='bottom-24'></button>
+  <button id='bottom-25'></button>
+  <button id='bottom-26'></button>
+  <button id='bottom-27'></button>
+  <button id='bottom-28'></button>
+  <button id='bottom-29'></button>
+  </div>
+
+
+
+<script>
+
+  //--------------------------------------------------------------------------------------------------------
+  const pad_zeros = ( n, width = 2 ) => { return n.toString().padStart( width, '0' ); }
+
+  //--------------------------------------------------------------------------------------------------------
+  const grid = document.getElementById("mk-grid");
+  const controls = document.getElementById("controls");
+
+  const COLS = 29;
+  const ROWS = 9;
+  const IMAGE_COUNT = 36;
+
+  let currentImage = 1;
+
+  /* --- GRID GENERATION --- */
+
+  for (let row = 1; row <= ROWS; row++) {
+    for (let col = 1; col <= COLS; col++) {
+      const mm = pad_zeros( col );
+      const nn = pad_zeros( row );
+
+      const cell = document.createElement("div");
+      cell.className = `mk-cell col-${mm} row-${nn}`;
+      cell.id = `mk-cell-${mm}-row-${nn}`;
+
+      grid.appendChild(cell);
+    }
+  }
+
+  /* --- BACKGROUND IMAGE CONTROL --- */
+
+  function setImage(n) {
+    currentImage = ((n - 1 + IMAGE_COUNT) % IMAGE_COUNT) + 1;
+    const nn = pad_zeros( currentImage );
+
+    grid.style.backgroundImage =
+      `url(paper-model-grid-${nn}.png)`;
+
+    updateButtons();
+  }
+
+  /* --- BUTTONS --- */
+
+  function updateButtons() {
+    document.querySelectorAll(".controls button[data-img]")
+      .forEach(btn => {
+        btn.classList.toggle(
+          "active",
+          Number(btn.dataset.img) === currentImage
+        );
+      });
+  }
+
+  // Numbered buttons
+  for (let i = 1; i <= IMAGE_COUNT; i++) {
+    // const btn = document.createElement("button");
+    const id = `top-${pad_zeros( i )}`;
+    const btn = document.getElementById( id );
+    // btn.textContent = String(i).padStart(2, "0");
+    btn.dataset.img = i;
+    btn.onclick = () => setImage(i);
+    // controls.appendChild(btn);
+  }
+
+  // .......................................................................................................
+  document.getElementById( 'bottom-01' ).onclick = () => track_element( 'mk-cell-01-row-01' );
+  document.getElementById( 'bottom-02' ).onclick = () => track_element( 'mk-cell-02-row-01' );
+  document.getElementById( 'bottom-03' ).onclick = () => track_element( 'mk-cell-03-row-01' );
+  document.getElementById( 'bottom-04' ).onclick = () => track_element( 'mk-cell-04-row-01' );
+  document.getElementById( 'bottom-05' ).onclick = () => track_element( 'mk-cell-05-row-01' );
+  document.getElementById( 'bottom-06' ).onclick = () => track_element( 'mk-cell-06-row-01' );
+  document.getElementById( 'bottom-07' ).onclick = () => track_element( 'mk-cell-07-row-01' );
+  document.getElementById( 'bottom-08' ).onclick = () => track_element( 'mk-cell-08-row-01' );
+  document.getElementById( 'bottom-09' ).onclick = () => track_element( 'mk-cell-09-row-01' );
+  document.getElementById( 'bottom-10' ).onclick = () => track_element( 'mk-cell-10-row-01' );
+  document.getElementById( 'bottom-11' ).onclick = () => track_element( 'mk-cell-11-row-01' );
+  document.getElementById( 'bottom-12' ).onclick = () => track_element( 'mk-cell-12-row-01' );
+  document.getElementById( 'bottom-13' ).onclick = () => track_element( 'mk-cell-13-row-01' );
+  document.getElementById( 'bottom-14' ).onclick = () => track_element( 'mk-cell-14-row-01' );
+  document.getElementById( 'bottom-15' ).onclick = () => track_element( 'mk-cell-15-row-01' );
+  document.getElementById( 'bottom-16' ).onclick = () => track_element( 'mk-cell-16-row-01' );
+  document.getElementById( 'bottom-17' ).onclick = () => track_element( 'mk-cell-17-row-01' );
+  document.getElementById( 'bottom-18' ).onclick = () => track_element( 'mk-cell-18-row-01' );
+  document.getElementById( 'bottom-19' ).onclick = () => track_element( 'mk-cell-19-row-01' );
+  document.getElementById( 'bottom-20' ).onclick = () => track_element( 'mk-cell-20-row-01' );
+  document.getElementById( 'bottom-21' ).onclick = () => track_element( 'mk-cell-21-row-01' );
+  document.getElementById( 'bottom-22' ).onclick = () => track_element( 'mk-cell-22-row-01' );
+  document.getElementById( 'bottom-23' ).onclick = () => track_element( 'mk-cell-23-row-01' );
+  document.getElementById( 'bottom-24' ).onclick = () => track_element( 'mk-cell-24-row-01' );
+  document.getElementById( 'bottom-25' ).onclick = () => track_element( 'mk-cell-25-row-01' );
+  document.getElementById( 'bottom-26' ).onclick = () => track_element( 'mk-cell-26-row-01' );
+  document.getElementById( 'bottom-27' ).onclick = () => track_element( 'mk-cell-27-row-01' );
+  document.getElementById( 'bottom-28' ).onclick = () => track_element( 'mk-cell-28-row-01' );
+  document.getElementById( 'bottom-29' ).onclick = () => track_element( 'mk-cell-29-row-01' );
+
+  // Prev / next
+  document.getElementById("prev").onclick = () => setImage(currentImage - 1);
+  document.getElementById("next").onclick = () => setImage(currentImage + 1);
+  // Row selectors:
+  document.getElementById( 'row-selector-8' ).onclick = () => track_element( 'mk-cell-01-row-08' );
+  document.getElementById( 'row-selector-7' ).onclick = () => track_element( 'mk-cell-01-row-07' );
+  document.getElementById( 'row-selector-6' ).onclick = () => track_element( 'mk-cell-01-row-06' );
+  document.getElementById( 'row-selector-5' ).onclick = () => track_element( 'mk-cell-01-row-05' );
+  document.getElementById( 'row-selector-1' ).onclick = () => track_element( 'mk-cell-01-row-01' );
+  document.getElementById( 'row-selector-2' ).onclick = () => track_element( 'mk-cell-01-row-02' );
+  document.getElementById( 'row-selector-3' ).onclick = () => track_element( 'mk-cell-01-row-03' );
+  document.getElementById( 'row-selector-4' ).onclick = () => track_element( 'mk-cell-01-row-04' );
+
+  /* --- OPTIONAL IMAGE ALIGNMENT CONTROLS --- */
+  // Example:
+  // grid.style.backgroundSize = "120%";
+  // grid.style.backgroundPosition = "10% 20%";
+
+  setImage(1);
+
+
+// =========================================================================================================
+
+const row_indicator = document.getElementById("row-indicator");
+
+/**
+ * Move the indicator to overlay the given element.
+ *
+ * @param {HTMLElement|string} target
+ */
+function hilite_element(target) {
+  if (typeof target === "string") {
+    target = document.getElementById(target); }
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  // row_indicator.style.width = `${rect.width}px`;
+  // row_indicator.style.height = `${rect.height}px`;
+  row_indicator.style.transform =
+    `translate(${rect.left}px, ${rect.top}px)`; }
+
+// =========================================================================================================
+let currentTarget = null;
+
+function track_element(target) {
+  currentTarget = typeof target === "string"
+    ? document.getElementById(target)
+    : target;
+
+  if (!currentTarget) return;
+  hilite_element(currentTarget);
+}
+
+track_element("mk-cell-27-row-03");
+
+setTimeout(() => {
+  track_element("mk-cell-05-row-07");
+}, 1000);
+
+window.addEventListener("resize", () => {
+  if (currentTarget) hilite_element(currentTarget);
+});
+
+
+</script>
+
+</body>
+</html>

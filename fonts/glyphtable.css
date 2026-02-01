@@ -1,0 +1,33 @@
+
+
+/*@font-face { font-family: 'flow';  src: url( './fonts/sunflower-exta-201903.ttf'  ); unicode-range: U+00000-10fff; }*/
+/*@font-face { font-family: 'mingkwai';  src: url( '../mingkwai.atelier-anchor.com/MingKwai-Regular.ttf'            ); unicode-range: U+00000-10fff; }*/
+@font-face { font-family: 'glyphtable';  src: url( './mingkwai.atelier-anchor.com/MingKwai-Regular.C6y68Eyn.woff2' ); unicode-range: U+00000-10fff; }
+@font-face { font-family: 'mingkwai';  src: url( './mingkwai.atelier-anchor.com/MingKwai-Regular.C6y68Eyn.woff2' ); unicode-range: U+00000-10fff; }
+@font-face { font-family: 'lastresort';  src: url( '/home/flow/.fonts/LastResort.ttf' ); unicode-range: U+00000-10fff; }
+
+
+mk-glyph-table,
+mk-slug {
+  display:                block; }
+
+mk-slug {
+  display:                flex; }
+
+mk-glyph {
+  font-family:            'glyphtable', 'lastresort';
+  display:                block;
+  text-align:             center;
+  width:                  5mm;
+  height:                 5mm; }
+
+mk-glyph.g {
+  outline:  1px solid green; }
+
+mk-glyph.e {
+  outline:  1px solid red; }
+
+
+
+
+

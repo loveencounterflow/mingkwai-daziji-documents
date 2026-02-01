@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+
+
+for f in *.ppm; do
+  convert "$f" "${f%.ppm}.png"
+done
